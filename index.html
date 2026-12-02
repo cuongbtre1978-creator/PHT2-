@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thí nghiệm ảo: Điện cực kẽm và điện cực đồng</title>
+<style>
+:root{--navy:#12304f;--orange:#c8782a;--panel:#edf1f8;--ink:#1b2b3c;--muted:#5d6f84;--line:#c9d4e4;--bg:#d9e0ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff;transform-origin:center;color:var(--ink);overflow:hidden}
+sup,sub{font-size:.6em;line-height:0}
+.lab{position:absolute;left:60px;top:22px;font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--orange)}
+h1{position:absolute;left:60px;top:46px;width:740px;margin:0;font:700 34px Cambria,Georgia,serif;color:var(--navy);white-space:nowrap}
+.card{position:absolute;top:112px;height:566px;background:var(--panel);border-radius:14px;padding:14px 18px}
+#exp{left:60px;width:520px}#ws{left:600px;width:620px}
+.card h2{margin:0 0 6px;font:700 19px Cambria,Georgia,serif;color:var(--navy)}
+svg{display:block;margin:0 auto}
+.btns{display:flex;gap:8px;margin-top:4px}
+button{font:700 15px Calibri,"Segoe UI",Arial,sans-serif;border:0;border-radius:8px;padding:8px 13px;cursor:pointer;background:var(--navy);color:#fff}
+button.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+button.or{background:var(--orange)}
+button.sm{padding:4px 10px;font-size:13px}
+button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#tm{position:absolute;right:60px;top:18px;width:400px;height:84px;display:flex;align-items:center;gap:10px}
+#clock{font:700 46px Cambria,Georgia,serif;color:var(--navy);width:140px;text-align:center;font-variant-numeric:tabular-nums;background:var(--panel);border-radius:12px;padding:6px 0}
+#clock.end{background:#c0392b;color:#fff;animation:fl .5s 6}
+@keyframes fl{50%{opacity:.4}}
+#tm .btns{margin:0;flex-wrap:wrap;flex:1}
+#tm button{padding:7px 10px;font-size:14px}
+.zh{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;font-size:15px;color:var(--navy)}
+.zh .eq{margin-left:auto;font-size:19px}
+canvas#zc{display:block;width:100%;height:auto;border-radius:10px;background:#fff;margin-top:4px}
+#cnt{font-size:14px;color:var(--ink);margin-top:4px;line-height:1.35;min-height:38px}
+label{display:block;font-weight:700;font-size:15px;color:var(--navy);margin:6px 0 3px;line-height:1.25}
+.area{display:block;min-height:58px;font:17px/1.4 Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);border:2px dashed #8fa3bd;background:#fff;border-radius:8px;padding:6px 10px;white-space:pre-wrap;outline:none;cursor:text}
+.area:empty::before{content:attr(data-ph);color:#9aa9bd}
+.area:focus{border:2px solid var(--orange)}
+#ans{display:none;margin-top:6px;background:#fff;border-left:4px solid var(--orange);padding:6px 12px;font-size:14.5px;line-height:1.4;border-radius:6px}
+#ans.on{display:block}
+.ft{position:absolute;left:60px;bottom:10px;font-size:13px;color:var(--muted)}
+#wh{display:none;position:absolute;inset:0;background:rgba(18,48,79,.88);z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#fff}
+#wh.on{display:flex}
+#res{font:700 38px Cambria,Georgia,serif;min-height:52px}
+#fsb{position:absolute;right:60px;bottom:8px;padding:4px 10px;font-size:13px}
+#fs{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#12304f 0%,#26a69a 55%,#c8782a 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:#fff;text-align:center;padding:20px}
+#fs h2{margin:0;font:700 clamp(30px,5vw,56px) Cambria,Georgia,serif}
+#fs p{margin:0;font-size:clamp(16px,2vw,22px);color:#fff1dc}
+#fs button.go{font-size:clamp(18px,2.4vw,28px);padding:16px 34px;border-radius:14px;background:#ffd54a;color:#12304f;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#fs a{color:#fff;text-decoration:underline;cursor:pointer;font-size:15px}
+#ans{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);width:960px;max-height:620px;overflow:auto;margin:0!important;padding:30px 38px 26px!important;font-size:24px!important;line-height:1.55!important;z-index:30;border-left:10px solid var(--orange)!important;border-radius:18px!important;box-shadow:0 0 0 3000px rgba(18,48,79,.62),0 20px 60px rgba(0,0,0,.4);background:#fff}
+#ans::before{content:"ĐÁP ÁN";display:block;font:700 18px Cambria,Georgia,serif;letter-spacing:.14em;color:var(--orange);margin-bottom:10px}
+#ansx{position:absolute;top:12px;right:16px;padding:6px 14px;font-size:15px}
+
+/* Responsive: chỉ điều chỉnh thông số trình bày, giữ nguyên HTML và JavaScript. */
+@media (max-width: 1000px), (hover: none) and (pointer: coarse) {
+ html,body {height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ #stage {position:relative;left:auto;top:auto;width:100%;height:auto;min-height:100vh;transform:none!important;overflow:visible;padding:16px;display:flex;flex-direction:column;gap:12px}
+ .lab,h1,#tm,.card,#fsb,.ft {position:static;inset:auto;width:auto;height:auto;min-width:0}
+ .lab {font-size:13px;line-height:1.4}
+ h1 {font-size:clamp(24px,4vw,34px);white-space:normal;line-height:1.2}
+ #tm {width:100%;flex-wrap:wrap;gap:10px}
+ #clock {width:112px;font-size:36px;flex-shrink:0}
+ #tm .btns {min-width:0;flex:1 1 180px}
+ #tm button {font-size:15px}
+ button,button.sm,#fsb,#ansx {min-height:44px;min-width:44px;touch-action:manipulation}
+ .btns {flex-wrap:wrap;align-items:center}
+ .card,#exp,#ws {position:static;width:100%;height:auto;min-width:0;padding:12px}
+ #sv {max-width:100%;height:auto}
+ #zc {max-width:100%;height:auto}
+ .zh {flex-wrap:wrap;line-height:1.4}
+ .zh span {flex:1 1 160px;min-width:0}
+ #cnt {overflow-wrap:anywhere;min-height:0;font-size:15px}
+ #ws>div:first-child {flex-wrap:wrap;align-items:center}
+ #ws>div:first-child>span {flex:1 1 170px;min-width:0}
+ label {font-size:16px;line-height:1.4;margin-top:12px}
+ .area {font-size:17px;overflow-wrap:anywhere;min-height:58px;scroll-margin:20px}
+ #fsb {align-self:flex-end}
+ .ft {line-height:1.4}
+ #ans {position:fixed!important;left:50%;top:50%;width:calc(100% - 24px);max-width:960px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:16px 16px 20px!important;font-size:17px!important;line-height:1.6!important;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+ #ans::before {padding-right:90px;min-height:44px;display:flex;align-items:center}
+ #ansx {position:sticky;bottom:0;top:auto;right:auto;display:block;margin:12px 0 0 auto;background:#fff}
+ #wh {position:fixed;inset:0;padding:12px;overflow:auto;overscroll-behavior:contain;gap:6px}
+ #wc {width:min(380px,85vw,55vh);width:min(380px,85vw,55dvh);height:auto;flex-shrink:0}
+ #res {font-size:clamp(20px,5vw,38px);min-height:32px;text-align:center}
+ #wh .btns {justify-content:center;flex-shrink:0}
+ #fs {overflow:auto;justify-content:safe center;padding:16px}
+ #fs h2 {font-size:clamp(24px,5vw,42px)}
+ #fs button.go {max-width:100%;padding:12px 20px}
+ #fs a {display:inline-flex;align-items:center;min-height:44px}
+}
+@media (min-width: 600px) and (max-width: 1000px) and (orientation: landscape), (min-width:600px) and (hover:none) and (pointer:coarse) and (orientation:landscape) {
+ #stage {display:grid;grid-template-columns:minmax(0, 46fr) minmax(0,54fr);align-items:start}
+ .lab,h1,#tm,.ft,#fsb {grid-column:1/-1}
+ #exp {grid-column:1} #ws {grid-column:2}
+ #fsb {justify-self:end}
+}
+/* Bảo đảm nội dung màn hình mở đầu không bị cắt khi xoay ngang. */
+@media (max-height:450px) {#fs {gap:8px;padding:10px} #fs h2 {font-size:24px} #fs p {font-size:15px} #fs button.go {padding:10px 18px}}
+
+/* Khóa xem đáp án, giữ nguyên vị trí và kích thước nút */
+#sa:disabled{opacity:.55;cursor:not-allowed}
+#ans{display:none!important}
+</style>
+</head>
+<body>
+<div id="fs"><p>HÓA HỌC 12 · BÀI 15 · HOẠT ĐỘNG 2 · THẾ ĐIỆN CỰC CHUẨN</p><h2>Thí nghiệm ảo: điện cực kẽm và điện cực đồng</h2>
+<button class="go" id="fsgo" autofocus>⛶ VÀO TOÀN MÀN HÌNH</button><p>Bấm nút này hoặc nhấn phím Enter để bắt đầu</p><a id="fsno">Tiếp tục không toàn màn hình</a></div>
+<div id="stage">
+  <div class="lab">HOẠT ĐỘNG 2 · THẾ ĐIỆN CỰC CHUẨN · ĐIỆN CỰC</div>
+  <h1>Thí nghiệm ảo: điện cực kẽm và điện cực đồng</h1>
+
+  <div id="tm">
+    <div id="clock" role="timer">02:00</div>
+    <div class="btns">
+      <button id="go" class="or">Bắt đầu 120 giây</button>
+      <button id="rs" class="alt">Đặt lại</button>
+      <button id="wb" class="alt" style="flex-basis:100%">Quay chọn nhóm phát biểu</button>
+    </div>
+  </div>
+
+  <section class="card" id="exp">
+    <h2>Em làm thí nghiệm</h2>
+    <svg id="sv" width="440" height="242" viewBox="0 -30 490 270" aria-label="Hai cốc dung dịch và hai thanh kim loại">
+      <rect x="22" y="150" width="196" height="63" fill="#d3e8f3"/>
+      <rect x="272" y="150" width="196" height="63" fill="#a5d4ee"/>
+      <g id="rzn" style="transition:transform 1.2s ease-in-out;transform:translateY(-48px);cursor:pointer">
+        <rect x="108" y="20" width="24" height="24" fill="#26282b"/>
+        <rect x="102" y="42" width="36" height="153" fill="#9aa8b6" stroke="#6f7f8f"/>
+      </g>
+      <g id="rcu" style="transition:transform 1.2s ease-in-out;transform:translateY(-48px);cursor:pointer">
+        <rect x="358" y="20" width="24" height="24" fill="#a2402a"/>
+        <rect x="352" y="42" width="36" height="153" fill="#b8662a" stroke="#8a4a1d"/>
+      </g>
+      <path d="M20 100V215H220V100M270 100V215H470V100" fill="none" stroke="#12304f" stroke-width="5" stroke-linejoin="round"/>
+      <text x="120" y="232" text-anchor="middle" font-size="14" fill="#5d6f84">Thanh Zn · dung dịch ZnSO₄</text>
+      <text x="370" y="232" text-anchor="middle" font-size="14" fill="#5d6f84">Thanh Cu · dung dịch CuSO₄</text>
+    </svg>
+    <div class="btns" style="justify-content:space-between">
+      <button id="dzn" class="or">Nhúng thanh Zn</button>
+      <button id="dcu" class="or">Nhúng thanh Cu</button>
+    </div>
+    <div class="zh"><span id="zt">Phóng to ranh giới kim loại – dung dịch</span>
+      <button class="alt sm" id="zz">Zn</button><button class="alt sm" id="zc2">Cu</button></div>
+    <canvas id="zc" width="480" height="150" aria-label="Mô phỏng ranh giới thanh kim loại và dung dịch"></canvas>
+    <div id="cnt">Nhúng một thanh kim loại vào dung dịch để quan sát ranh giới ở mức hạt.</div>
+  </section>
+
+  <section class="card" id="ws">
+    <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0">Phiếu học tập</h2>
+      <span style="font-size:12px;line-height:1.25;color:var(--muted)">Gõ E0(Zn2+/Zn) → E⁰(Zn²⁺/Zn); &lt;=&gt; → ⇌.<br>Gõ xong rê chuột ra ngoài ô, chỉ số tự hiện.</span>
+      <button class="alt sm" id="ar" style="margin-left:auto" title="Chèn dấu cân bằng">Chèn ⇌</button></div>
+    <label>Quan sát: tại ranh giới thanh kim loại – dung dịch xảy ra những quá trình nào?</label>
+    <div class="area" data-ph="Em ghi điều quan sát được…"></div>
+    <label>1. Điện cực kẽm: viết ký hiệu cặp oxi hóa – khử và cân bằng tại ranh giới</label>
+    <div class="area" data-ph="Ví dụ: Zn(s)/Zn2+(aq)"></div>
+    <label>2. Điện cực đồng: viết ký hiệu cặp oxi hóa – khử và cân bằng tại ranh giới</label>
+    <div class="area" data-ph="Ví dụ: Cu(s)/Cu2+(aq)"></div>
+    <label>3. Điện cực gồm những thành phần nào?</label>
+    <div class="area" data-ph="Em ghi nhận xét của nhóm…"></div>
+    <div class="btns" style="margin-top:8px"><button id="sa" class="alt" disabled title="Chức năng xem đáp án đã được khóa">Xem đáp án (giáo viên)</button></div>
+    <div id="ans">
+      <b>Quan sát:</b> nguyên tử kim loại nhường electron thành ion tan vào dung dịch, đồng thời ion kim loại nhận electron thành nguyên tử bám lên thanh; hai quá trình xảy ra liên tục với tốc độ như nhau (cân bằng động).<br>
+      <b>1.</b> Zn(s)/Zn<sup>2+</sup>(aq); Zn<sup>2+</sup> + 2e ⇌ Zn<br>
+      <b>2.</b> Cu(s)/Cu<sup>2+</sup>(aq); Cu<sup>2+</sup> + 2e ⇌ Cu<br>
+      <b>3.</b> Thanh kim loại tiếp xúc trực tiếp với dung dịch muối chứa ion kim loại đó.
+    </div>
+  </section>
+
+  <button id="fsb" class="alt" title="Bật/tắt toàn màn hình">⛶ Toàn màn hình</button>
+  <div class="ft">Bài 15. Thế điện cực và nguồn điện hóa học · Hóa học 12</div>
+
+  <div id="wh" role="dialog" aria-label="Vòng quay chọn nhóm">
+    <canvas id="wc" width="380" height="380"></canvas>
+    <div id="res"></div>
+    <div class="btns"><button id="spin" class="or">Quay</button><button id="cl" class="alt">Đóng</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+
+/* ---- Phiếu học tập: tự chuyển chỉ số trên/dưới ---- */
+function sup(t){return '<sup>'+t.replace(/-/g,'−')+'</sup>'}
+function render0(raw){
+  var s=raw.replace(/<=>|<->|⇋/g,'⇌').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return s.replace(/\^([A-Za-z0-9+\-−]+)|_([A-Za-z0-9]+)|([A-Za-zÀ-ỹ\)\]])(\d*[+\-−](?![A-Za-z0-9])|\d+)/g,function(m,a,b,c,d){
+    if(a)return sup(a);if(b)return '<sub>'+b+'</sub>';
+    return c+(/[+\-−]$/.test(d)?sup(d):'<sub>'+d+'</sub>')});
+}
+function render(raw){
+  var t=String(raw).replace(/<=+>|<-+>|⇋/g,'⇌').replace(/-{1,3}>|=+>/g,'→').replace(/E0(?![0-9])/g,'E\u0001');
+  return render0(t).replace(/\u0001(pin|cathode|anode|catot|anot|ox|kh)/g,'<sup>0</sup><sub>$1</sub>').replace(/\u0001/g,'<sup>0</sup>');
+}
+/* Toàn màn hình (trình duyệt chỉ cho phép sau một cú bấm) */
+function isFS(){return document.fullscreenElement||document.webkitFullscreenElement}
+function enterFS(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.msRequestFullscreen;try{var r=f&&f.call(d);if(r&&r.catch)r.catch(function(){})}catch(e){}}
+function exitFS(){var f=document.exitFullscreen||document.webkitExitFullscreen;try{f&&f.call(document)}catch(e){}}
+function closeFs(){$('fs').style.display='none'}
+$('fsgo').onclick=function(){enterFS();closeFs()};$('fsno').onclick=closeFs;
+addEventListener('keydown',function(e){if($('fs').style.display!=='none'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enterFS();closeFs()}});
+$('fsb').onclick=function(){isFS()?exitFS():enterFS()};
+document.addEventListener('fullscreenchange',fit);document.addEventListener('webkitfullscreenchange',fit);
+var areas=[].slice.call(document.querySelectorAll('.area')),lastA=null;
+areas.forEach(function(c){
+  c.contentEditable='true';c.spellcheck=false;c.dataset.raw='';
+  c.addEventListener('focus',function(){lastA=c;c.textContent=c.dataset.raw});
+  c.addEventListener('blur',function(){c.dataset.raw=c.textContent.trim();c.innerHTML=render(c.dataset.raw)});
+  c.addEventListener('paste',function(e){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text'))});
+});
+/* Gõ xong, rê chuột ra khỏi ô (hoặc bấm chỗ khác) thì chỉ số trên/dưới tự hiện */
+var lastKey=0;document.addEventListener('keydown',function(){lastKey=Date.now()},true);
+areas.forEach(function(el){var tm=null;
+  el.addEventListener('mouseleave',function(){clearTimeout(tm);tm=setTimeout(function f(){if(document.activeElement!==el)return;
+    if($('ar').matches(':hover')||Date.now()-lastKey<=500){tm=setTimeout(f,250);return}el.blur()},300)});
+  el.addEventListener('mouseenter',function(){clearTimeout(tm)});
+  el.addEventListener('focus',function(){var r=document.createRange(),sl=getSelection();r.selectNodeContents(el);r.collapse(false);sl.removeAllRanges();sl.addRange(r)})});
+document.addEventListener('pointerdown',function(e){var a=document.activeElement;if(a&&a.isContentEditable&&!a.contains(e.target)&&e.target.id!=='ar')a.blur()},true);
+$('ar').onmousedown=function(e){e.preventDefault()};
+$('ar').onclick=function(){if(lastA&&document.activeElement===lastA)document.execCommand('insertText',false,'⇌')};
+$('sa').onclick=null;
+
+
+/* Đáp án hiện giữa màn hình, có nút đóng và phím Esc */
+(function(){var a=$('ans'),b=$('sa');$('stage').appendChild(a);var x=document.createElement('button');x.id='ansx';x.className='alt';x.textContent='✕ Đóng';x.onclick=function(){b.click()};a.appendChild(x);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&a.classList.contains('on'))b.click()})})();
+/* ---- Hai điện cực ---- */
+var SP={zn:{n:'Zn',atom:'#9aa8b6',ion:'#2f6f9f',liq:'ZnSO₄',eq:'Zn<sup>2+</sup> + 2e ⇌ Zn'},cu:{n:'Cu',atom:'#c27234',ion:'#1d9bd1',liq:'CuSO₄',eq:'Cu<sup>2+</sup> + 2e ⇌ Cu'}};
+var dipped={zn:false,cu:false},zoom=null;
+function setDip(k,v){
+  dipped[k]=v;$(k==='zn'?'rzn':'rcu').style.transform=v?'translateY(0)':'translateY(-48px)';
+  $(k==='zn'?'dzn':'dcu').textContent=(v?'Nhấc thanh ':'Nhúng thanh ')+SP[k].n;
+  $(k==='zn'?'dzn':'dcu').className=v?'alt':'or';
+  if(v)setZoom(k);else if(zoom===k)setZoom(dipped.zn?'zn':dipped.cu?'cu':null);
+  syncBtn();
+}
+function syncBtn(){$('zz').className='alt sm'+(zoom==='zn'?' on':'');$('zc2').className='alt sm'+(zoom==='cu'?' on':'');
+  $('zz').disabled=!dipped.zn;$('zc2').disabled=!dipped.cu}
+$('dzn').onclick=$('rzn').onclick=function(){setDip('zn',!dipped.zn)};
+$('dcu').onclick=$('rcu').onclick=function(){setDip('cu',!dipped.cu)};
+$('zz').onclick=function(){if(dipped.zn)setZoom('zn')};
+$('zc2').onclick=function(){if(dipped.cu)setZoom('cu')};
+
+/* ---- Mô phỏng ranh giới kim loại – dung dịch (mức hạt) ---- */
+var cv=$('zc'),g=cv.getContext('2d'),W=480,H=150,SX=132,RY=[20,48,76,104,132],CX=[24,56,88,120];
+var ions,sulf,leave,arrive,fx,holes,ox,rd;
+function rnd(a,b){return a+Math.random()*(b-a)}
+function setZoom(k){
+  zoom=k;syncBtn();
+  if(!k){$('zt').textContent='Phóng to ranh giới kim loại – dung dịch';$('cnt').textContent='Nhúng một thanh kim loại vào dung dịch để quan sát ranh giới ở mức hạt.';return}
+  $('zt').innerHTML='Ranh giới thanh '+SP[k].n+' – dung dịch '+SP[k].liq+':';
+  ions=[];sulf=[];leave=[];arrive=[];fx=[];holes=[false,false,false,false,false];ox=0;rd=0;
+  for(var i=0;i<8;i++)ions.push({x:rnd(180,460),y:rnd(14,136),vx:rnd(-14,14),vy:rnd(-14,14)});
+  for(i=0;i<6;i++)sulf.push({x:rnd(160,465),y:rnd(12,138),vx:rnd(-10,10),vy:rnd(-10,10)});
+}
+function chg(t,x,y,col,sz){g.fillStyle=col;g.font='700 '+sz+'px Calibri,Arial,sans-serif';g.textAlign='left';g.fillText(t,x,y)}
+function drawIon(o,k,r){
+  g.beginPath();g.arc(o.x,o.y,r,0,7);g.fillStyle=SP[k].ion;g.fill();
+  g.font='700 11px Calibri,Arial,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(SP[k].n,o.x-3,o.y+4);
+  g.font='700 8px Calibri,Arial,sans-serif';g.textAlign='left';g.fillText('2+',o.x+4,o.y-3);
+}
+function roam(o,dt){
+  o.x+=o.vx*dt;o.y+=o.vy*dt;
+  if(o.x<SX+22){o.x=SX+22;o.vx=Math.abs(o.vx)}if(o.x>W-14){o.x=W-14;o.vx=-Math.abs(o.vx)}
+  if(o.y<12){o.y=12;o.vy=Math.abs(o.vy)}if(o.y>H-12){o.y=H-12;o.vy=-Math.abs(o.vy)}
+  if(Math.random()<dt*2){o.vx=rnd(-16,16);o.vy=rnd(-16,16)}
+}
+var tl=0,eqTime=0;
+function frame(t){
+  var dt=Math.min(.05,(t-tl)/1000||0);tl=t;requestAnimationFrame(frame);
+  g.clearRect(0,0,W,H);
+  g.fillStyle='#e4e8ee';g.fillRect(0,0,SX,H);
+  g.fillStyle=zoom==='cu'?'#a5d4ee':'#d3e8f3';g.fillRect(SX,0,W-SX,H);
+  if(!zoom){g.fillStyle='#5d6f84';g.font='16px Calibri,Arial,sans-serif';g.textAlign='center';g.fillText('Chưa nhúng thanh kim loại nào',W/2,H/2+34);return}
+  var k=zoom,s=SP[k],i;
+  for(var c=0;c<CX.length;c++)for(i=0;i<5;i++){
+    var hole=(c===3&&holes[i]);g.beginPath();g.arc(CX[c],RY[i],12,0,7);
+    if(hole){g.setLineDash([3,3]);g.strokeStyle='#8a97a8';g.stroke();g.setLineDash([])}
+    else{g.fillStyle=s.atom;g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.stroke()}
+  }
+  for(i=0;i<sulf.length;i++){var u=sulf[i];roam(u,dt);g.beginPath();g.arc(u.x,u.y,7,0,7);g.fillStyle='#9aa7b6';g.fill()}
+  for(i=0;i<ions.length;i++){roam(ions[i],dt);drawIon(ions[i],k,13)}
+  /* sự kiện: Zn → Zn2+ + 2e  và  Zn2+ + 2e → Zn */
+  if(Math.random()<dt*1.2){var r=Math.floor(Math.random()*5);if(!holes[r]){holes[r]=true;ox++;
+    leave.push({x:CX[3],y:RY[r],vx:rnd(40,60),vy:rnd(-12,12),life:1.3});fx.push({x:CX[3]-6,y:RY[r],vx:-35,life:1})}}
+  if(Math.random()<dt*1.2){var hs=[];for(i=0;i<5;i++)if(holes[i])hs.push(i);
+    if(hs.length&&ions.length){var h=hs[Math.floor(Math.random()*hs.length)],ix=Math.floor(Math.random()*ions.length),o=ions.splice(ix,1)[0];o.row=h;arrive.push(o)}}
+  for(i=leave.length-1;i>=0;i--){var l=leave[i];l.x+=l.vx*dt;l.y+=l.vy*dt;l.life-=dt;drawIon(l,k,13);
+    if(l.life<=0){leave.splice(i,1);ions.push({x:l.x,y:l.y,vx:rnd(-10,10),vy:rnd(-10,10)})}}
+  for(i=arrive.length-1;i>=0;i--){var a=arrive[i],tx=CX[3]+16,ty=RY[a.row],dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy)||1;
+    a.x+=dx/d*95*dt;a.y+=dy/d*95*dt;drawIon(a,k,13);
+    if(d<6){arrive.splice(i,1);holes[a.row]=false;rd++;fx.push({x:CX[3]-2,y:ty,vx:35,life:1,rev:1})}}
+  for(i=fx.length-1;i>=0;i--){var f=fx[i];f.x+=f.vx*dt;f.life-=dt;g.globalAlpha=Math.max(0,f.life);
+    chg('2e⁻',f.x-8,f.y+4,'#c8782a',13);g.globalAlpha=1;if(f.life<=0)fx.splice(i,1)}
+  $('cnt').innerHTML='<b>'+s.n+' → '+s.n+'<sup>2+</sup> + 2e</b> (oxi hóa): <b>'+ox+'</b> lần &nbsp;·&nbsp; <b>'+s.n+'<sup>2+</sup> + 2e → '+s.n+'</b> (khử): <b>'+rd+'</b> lần<br>Hai quá trình xảy ra liên tục, số lần xấp xỉ nhau: <b>'+s.eq+'</b>';
+}
+requestAnimationFrame(frame);syncBtn();
+
+/* ---- Đồng hồ đếm ngược 120 giây ---- */
+var T=120,run=false,iv=null;
+function show(){var m=Math.floor(T/60),s=T%60;$('clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),n=0;
+  (function b(){var o=a.createOscillator(),gn=a.createGain();o.frequency.value=880;o.connect(gn);gn.connect(a.destination);gn.gain.value=.2;o.start();o.stop(a.currentTime+.25);if(++n<3)setTimeout(b,450)})()}catch(e){}}
+$('go').onclick=function(){
+  if(T<=0){T=120;$('clock').className=''}
+  if(run){clearInterval(iv);run=false;this.textContent='Tiếp tục';return}
+  run=true;this.textContent='Tạm dừng';
+  iv=setInterval(function(){T--;show();if(T<=0){clearInterval(iv);run=false;$('go').textContent='Bắt đầu 120 giây';$('clock').className='end';beep()}},1000)};
+$('rs').onclick=function(){clearInterval(iv);run=false;T=120;show();$('clock').className='';$('go').textContent='Bắt đầu 120 giây'};
+show();
+
+/* ---- Vòng quay 8 nhóm ---- */
+var wc=$('wc'),cx=wc.getContext('2d'),N=8,ang=0,spinning=false;
+var cols=['#12304f','#c8782a','#2f6f9f','#a2402a','#3d7a5a','#7a5a9f','#b8923a','#4a5f78'];
+function draw(){
+  cx.clearRect(0,0,380,380);var R=170,seg=2*Math.PI/N;
+  for(var i=0;i<N;i++){var a0=ang+i*seg-Math.PI/2;
+    cx.beginPath();cx.moveTo(190,200);cx.arc(190,200,R,a0,a0+seg);cx.closePath();cx.fillStyle=cols[i];cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();
+    cx.save();cx.translate(190,200);cx.rotate(a0+seg/2);cx.fillStyle='#fff';cx.font='700 22px Calibri,Arial,sans-serif';cx.textAlign='right';cx.fillText('Nhóm '+(i+1),R-16,8);cx.restore()}
+  cx.beginPath();cx.arc(190,200,18,0,7);cx.fillStyle='#fff';cx.fill();
+  cx.beginPath();cx.moveTo(190,22);cx.lineTo(176,0);cx.lineTo(204,0);cx.closePath();cx.fillStyle='#fff';cx.fill();
+}
+draw();
+$('wb').onclick=function(){$('wh').classList.add('on');$('res').textContent=''};
+$('cl').onclick=function(){if(!spinning)$('wh').classList.remove('on')};
+$('spin').onclick=function(){
+  if(spinning)return;spinning=true;$('res').textContent='';
+  var total=(6+Math.random()*3)*2*Math.PI,start=ang,t0=performance.now(),D=4500;
+  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);ang=start+total*e;draw();
+    if(k<1)requestAnimationFrame(f);
+    else{spinning=false;var seg=2*Math.PI/N,m=((-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+      $('res').textContent='Nhóm '+(Math.floor(m/seg)%N+1)+' phát biểu!'}})(t0);
+};
+})();
+</script>
+</body>
+</html>
